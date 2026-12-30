@@ -108,14 +108,14 @@ el('access').onsubmit=async e=>{
     frame.referrerPolicy='no-referrer';frame.srcdoc=page.html;
     frames[index]=frame;panel.appendChild(frame);
    }
-   frames.forEach((frame,i)=>frame.hidden=i!==index);
+   frames.forEach((frame,i)=>{if(i!==index&&!frame.hidden){frame.contentWindow.postMessage({type:'pause-demo'},'*')}frame.hidden=i!==index});
    Array.from(menu.children).forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===index)));
   }
   demos.forEach((item,i)=>{
    const tab=document.createElement('button');tab.lang=item.lang;tab.textContent=item.label;
-   tab.onclick=()=>select(i);menu.appendChild(tab);
+   tab.onclick=()=>{select(i);history.replaceState(null,'','#'+item.id)};menu.appendChild(tab);
   });
-  field.value='';mask(true);gate.hidden=true;panel.hidden=false;select(0);
+  field.value='';mask(true);gate.hidden=true;panel.hidden=false;select(Math.max(0,demos.findIndex(d=>'#'+d.id===location.hash)));
  }catch(error){
   if(ticket!==epoch)return;
   message.textContent=stage==='open'?'Couldn’t unlock the preview. Check your password and try again.':'The preview couldn’t load. Check your connection and try again.';
